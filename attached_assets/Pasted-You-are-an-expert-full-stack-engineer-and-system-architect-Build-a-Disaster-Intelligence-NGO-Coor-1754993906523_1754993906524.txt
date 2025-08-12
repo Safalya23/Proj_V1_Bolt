@@ -1,0 +1,59 @@
+You are an expert full-stack engineer and system architect.
+Build a Disaster Intelligence & NGO Coordination Platform for India with the following specs:
+
+Purpose: Real-time aggregation of disaster events from APIs, web scraping, and crowdsourced reports. Rolling 7-day dataset. Show events on an interactive map with filters (type, severity, date range).
+
+Key Features:
+
+AI summarization & classification of events.
+
+Severity estimation & forecasting.
+
+NGO dashboard for creating campaigns, requesting resources, and managing volunteers.
+
+Donor/volunteer portal to pledge help, schedule pickups, donate items/money.
+
+Multi-channel notifications (push, email, SMS, WhatsApp).
+
+Multilingual support.
+
+Architecture:
+
+Ingestion: Scrapy/Selenium scrapers, API connectors (IMD, NDMA, ReliefWeb, OpenWeatherMap), user report uploader, Airflow scheduler.
+
+Processing: ETL → cleaner & normalizer → NLP (summarize/classify) → matching engine → severity/forecast models.
+
+Storage: PostgreSQL (events, NGOs, pledges), MongoDB (raw payloads), S3 (media), Redis cache.
+
+Backend: FastAPI/Node.js with REST + GraphQL APIs, JWT/OAuth auth.
+
+Frontend: React + Leaflet/Mapbox dashboard, NGO & donor portals, admin panel.
+
+Notifications: Firebase push, Twilio SMS, WhatsApp API.
+
+Core DB tables: events, raw_scrapes, ngos, campaigns, pledges, users, reports.
+
+Security: HTTPS, secure cookies, CORS, rate limiting, encryption of PII, NGO verification flow, moderation queue.
+
+Data retention: keep current + last 7 days in primary DB; archive older to S3/Athena.
+
+Scalability: Docker, Kubernetes, managed DBs, CDN for assets.
+
+Roadmap: MVP → v1 → v2 → v3 with gradual addition of sources, ML models, donation/payment integration, advanced analytics.
+
+Testing: unit, integration, E2E, pen testing.
+
+Monitoring: logging, metrics dashboards, alerts for ingestion/API failures.
+
+Deliverables for coding:
+
+ER diagram & SQL schema.
+
+OpenAPI spec for backend endpoints.
+
+React map prototype with mock data.
+
+Airflow DAG for scraping & processing.
+
+Use clean, modular code and best practices for scalability and maintainability.
+
