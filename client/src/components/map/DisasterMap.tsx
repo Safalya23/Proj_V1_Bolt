@@ -131,9 +131,18 @@ export default function DisasterMap({ events, filters }: DisasterMapProps) {
       {/* Map Container */}
       <div 
         ref={mapRef}
-        className="h-full w-full"
+        className="h-full w-full bg-blue-50 border border-blue-200 rounded-lg"
         style={{ minHeight: '500px' }}
-      />
+      >
+        {!mapInstanceRef.current && (
+          <div className="flex items-center justify-center h-full">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+              <p className="text-blue-600">Loading map...</p>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Map Controls */}
       <div className="absolute top-4 right-4 space-y-2 z-[1000]">
