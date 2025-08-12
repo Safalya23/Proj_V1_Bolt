@@ -1,0 +1,53 @@
+The above error occurred in the <SelectItem> component:
+
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=df5f66cf:854:7
+    at _c11 (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/src/components/ui/select.tsx:208:13)
+    at div
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-GVTGVYSA.js?v=df5f66cf:42:13
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5S42QOQO.js?v=df5f66cf:79:13
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5S42QOQO.js?v=df5f66cf:56:13
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-MKRCTFNO.js?v=df5f66cf:39:15
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=df5f66cf:765:13
+    at div
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5S42QOQO.js?v=df5f66cf:79:13
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5S42QOQO.js?v=df5f66cf:56:13
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-MKRCTFNO.js?v=df5f66cf:39:15
+    at Provider (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=df5f66cf:38:15)
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=df5f66cf:308:58
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5S42QOQO.js?v=df5f66cf:79:13
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5S42QOQO.js?v=df5f66cf:56:13
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-GVTGVYSA.js?v=df5f66cf:42:13
+    at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-HKXRIMB2.js?v=df5f66cf:260:22
+    at SelectPortal
+    at _c7 (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/src/components/ui/select.tsx:123:12)
+    at Provider (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=df5f66cf:38:15)
+    at Provider (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=df5f66cf:38:15)
+    at CollectionProvider (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-MKRCTFNO.js?v=df5f66cf:29:13)
+    at Provider (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=df5f66cf:38:15)
+    at Provider (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=df5f66cf:38:15)
+    at Popper (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-MTQA56XK.js?v=df5f66cf:1921:11)
+    at Select (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=df5f66cf:96:5)
+    at div
+    at div
+    at div
+    at div
+    at aside
+    at Sidebar (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/src/components/layout/Sidebar.tsx:22:35)
+    at div
+    at div
+    at Dashboard (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/src/pages/dashboard.tsx:28:43)
+    at Route (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=df5f66cf:323:16)
+    at Switch (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=df5f66cf:379:17)
+    at Router…
+A  must have a value prop that is not an empty string. This is because the Select value can be set to an empty string to clear the selection and show the placeholder.
+at https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=df5f66cf:881:13
+at renderWithHooks (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:11548:26)
+at updateForwardRef (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:14325:28)
+at beginWork (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:15946:22)
+at beginWork$1 (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:19753:22)
+at performUnitOfWork (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:19198:20)
+at workLoopSync (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:19137:13)
+at renderRootSync (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:19116:15)
+at recoverFromConcurrentError (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:18736:28)
+at performSyncWorkOnRoot (https://39cc5944-6357-40b5-ad1d-9d2b57091211-00-9crvryf8i2m8.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-WERSD76P.js?v=df5f66cf:18879:28)
+Map container not found.

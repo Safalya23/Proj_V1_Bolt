@@ -10,7 +10,7 @@ import { AlertTriangle, X } from "lucide-react";
 export default function Dashboard() {
   const [alertVisible, setAlertVisible] = useState(true);
   const [mapFilters, setMapFilters] = useState({
-    eventType: "",
+    eventType: "all",
     severity: ["critical", "high"],
     dateRange: "7d"
   });
@@ -24,7 +24,7 @@ export default function Dashboard() {
     queryKey: ["/api/events", mapFilters],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (mapFilters.eventType) params.append("eventType", mapFilters.eventType);
+      if (mapFilters.eventType && mapFilters.eventType !== "all") params.append("eventType", mapFilters.eventType);
       if (mapFilters.severity.length) {
         mapFilters.severity.forEach(s => params.append("severity", s));
       }

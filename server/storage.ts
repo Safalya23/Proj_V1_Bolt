@@ -22,7 +22,7 @@ import {
   type InsertNotification,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, gte, lte, sql, count, sum } from "drizzle-orm";
+import { eq, desc, and, gte, lte, sql, count, sum, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -123,12 +123,12 @@ export class DatabaseStorage implements IStorage {
     
     const conditions = [];
     
-    if (filters?.eventType) {
+    if (filters?.eventType && filters.eventType !== "all") {
       conditions.push(eq(events.eventType, filters.eventType as any));
     }
     
     if (filters?.severity?.length) {
-      conditions.push(sql`${events.severity} = ANY(${filters.severity})`);
+      conditions.push(inArray(events.severity, filters.severity));
     }
     
     if (filters?.dateRange) {

@@ -34,7 +34,7 @@ export default function Sidebar({ stats, filters, onFiltersChange }: SidebarProp
   };
 
   const eventTypes = [
-    { value: "", label: "All Types" },
+    { value: "all", label: "All Types" },
     { value: "flood", label: "Flood" },
     { value: "earthquake", label: "Earthquake" },
     { value: "cyclone", label: "Cyclone" },
