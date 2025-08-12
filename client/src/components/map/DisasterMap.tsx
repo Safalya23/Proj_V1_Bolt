@@ -127,10 +127,7 @@ export default function DisasterMap({ events, filters }: DisasterMapProps) {
   };
 
   return (
-    <div className="relative h-full bg-green-100 border-4 border-green-500">
-      <div className="absolute top-0 left-0 bg-red-500 text-white p-2 z-50">
-        MAP COMPONENT RENDERED - Events: {events.length}
-      </div>
+    <div className="relative h-full">
       {/* Map Container */}
       <div 
         ref={mapRef}
@@ -141,7 +138,7 @@ export default function DisasterMap({ events, filters }: DisasterMapProps) {
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <p className="text-blue-600">Loading map... Events: {events.length}</p>
+              <p className="text-blue-600">Loading map...</p>
             </div>
           </div>
         )}
