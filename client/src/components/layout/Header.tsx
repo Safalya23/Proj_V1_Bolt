@@ -50,15 +50,15 @@ export default function Header() {
             <nav className="hidden md:flex space-x-8">
               {navigation.map((item) => (
                 <Link key={item.name} href={item.path}>
-                  <a
+                  <span
                     className={`${
                       item.active
                         ? "text-primary border-b-2 border-primary"
                         : "text-neutral-500 hover:text-primary"
-                    } transition-colors font-medium pb-1`}
+                    } transition-colors font-medium pb-1 cursor-pointer`}
                   >
                     {item.name}
-                  </a>
+                  </span>
                 </Link>
               ))}
             </nav>
