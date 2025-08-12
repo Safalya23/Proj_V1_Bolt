@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Intelligence & NGO Coordination Platform - India</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#388E3C',
+                        accent: '#FF5722',
+                        warning: '#FF9800',
+                        critical: '#F44336',
+                        success: '#4CAF50',
+                        neutral: {
+                            50: '#FAFAFA',
+                            100: '#F5F5F5',
+                            200: '#E0E0E0',
+                            500: '#757575',
+                            700: '#424242'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        .leaflet-container { height: 100%; width: 100%; }
+        .severity-critical { background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%); }
+        .severity-high { background: linear-gradient(135deg, #FF5722 0%, #E64A19 100%); }
+        .severity-medium { background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); }
+        .severity-low { background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%); }
+        .glass-effect { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.9); }
+        .slide-in { animation: slideIn 0.3s ease-out forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    </style>
+</head>
+<body class="font-inter bg-neutral-50 text-neutral-700">
+    <!-- @COMPONENT: NavigationHeader -->
+    <header class="bg-white shadow-lg border-b border-neutral-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-shield-alt text-primary text-2xl"></i>
+                        <h1 class="text-xl font-bold text-neutral-700">DisasterWatch India</h1>
+                    </div>
+                </div>
+                
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#dashboard" class="text-primary font-medium border-b-2 border-primary pb-1">Dashboard</a>
+                    <a href="#ngo-portal" class="text-neutral-500 hover:text-primary transition-colors">NGO Portal</a>
+                    <a href="#donor-portal" class="text-neutral-500 hover:text-primary transition-colors">Support</a>
+                    <a href="#reports" class="text-neutral-500 hover:text-primary transition-colors">Reports</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <!-- Language Selector -->
+                    <select class="bg-white border border-neutral-200 rounded-lg px-3 py-1 text-sm">
+                        <option>English</option>
+                        <option>हिंदी</option>
+                    </select>
+                    
+                    <!-- Notifications -->
+                    <button class="relative p-2 text-neutral-500 hover:text-primary transition-colors">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-critical text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span>
+                    </button>
+                    
+                    <!-- User Profile -->
+                    <div class="flex items-center space-x-2">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&h=100" alt="User Profile" class="w-8 h-8 rounded-full object-cover" />
+                        <span class="hidden sm:block text-sm font-medium">Admin User</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: NavigationHeader -->
+
+    <div class="flex h-screen">
+        <!-- @COMPONENT: Sidebar -->
+        <aside class="w-64 bg-white shadow-lg border-r border-neutral-200 hidden lg:block">
+            <div class="p-6">
+                <div class="space-y-6">
+                    <!-- Quick Stats -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-semibold text-neutral-500 uppercase tracking-wide">Live Statistics</h3>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-neutral-50 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-critical rounded-full"></div>
+                                    <span class="text-sm font-medium">Critical Events</span>
+                                </div>
+                                <span class="text-lg font-bold text-critical" data-bind="stats.critical">7</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-neutral-50 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-warning rounded-full"></div>
+                                    <span class="text-sm font-medium">High Priority</span>
+                                </div>
+                                <span class="text-lg font-bold text-warning" data-bind="stats.high">23</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-neutral-50 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-secondary rounded-full"></div>
+                                    <span class="text-sm font-medium">Active NGOs</span>
+                                </div>
+                                <span class="text-lg font-bold text-secondary" data-bind="stats.ngos">156</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-semibold text-neutral-500 uppercase tracking-wide">Filters</h3>
+                        
+                        <!-- Event Type Filter -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-neutral-700">Event Type</label>
+                            <select class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm" data-filter="eventType">
+                                <option value="">All Types</option>
+                                <option value="flood">Flood</option>
+                                <option value="earthquake">Earthquake</option>
+                                <option value="cyclone">Cyclone</option>
+                                <option value="fire">Fire</option>
+                                <option value="landslide">Landslide</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Severity Filter -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-neutral-700">Severity</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-neutral-300 text-critical" data-filter="critical" checked>
+                                    <span class="ml-2 text-sm">Critical</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-neutral-300 text-accent" data-filter="high" checked>
+                                    <span class="ml-2 text-sm">High</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-neutral-300 text-warning" data-filter="medium" checked>
+                                    <span class="ml-2 text-sm">Medium</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-neutral-300 text-success" data-filter="low">
+                                    <span class="ml-2 text-sm">Low</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Date Range -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-neutral-700">Date Range</label>
+                            <select class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm" data-filter="dateRange">
+                                <option value="24h">Last 24 Hours</option>
+                                <option value="3d">Last 3 Days</option>
+                                <option value="7d" selected>Last 7 Days</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-semibold text-neutral-500 uppercase tracking-wide">Quick Actions</h3>
+                        <div class="space-y-2">
+                            <button class="w-full bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors" data-action="report-incident">
+                                <i class="fas fa-plus mr-2"></i>Report Incident
+                            </button>
+                            <button class="w-full bg-secondary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors" data-action="create-campaign">
+                                <i class="fas fa-bullhorn mr-2"></i>Create Campaign
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <main class="flex-1 overflow-hidden">
+            <!-- Alert Bar -->
+            <div class="bg-critical text-white px-6 py-3 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-exclamation-triangle text-yellow-300"></i>
+                    <span class="font-medium">CRITICAL ALERT:</span>
+                    <span>Severe flooding reported in Kerala - 3 districts affected. Emergency response activated.</span>
+                </div>
+                <button class="text-white hover:text-yellow-300">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="h-full flex flex-col lg:flex-row">
+                <!-- @COMPONENT: InteractiveMap -->
+                <div class="flex-1 relative">
+                    <div id="disaster-map" class="h-full">
+                        <!-- Map will be rendered here by Leaflet -->
+                    </div>
+                    
+                    <!-- Map Controls -->
+                    <div class="absolute top-4 right-4 space-y-2">
+                        <button class="bg-white shadow-lg rounded-lg p-3 hover:bg-neutral-50 transition-colors" data-action="toggle-heatmap">
+                            <i class="fas fa-fire text-accent"></i>
+                        </button>
+                        <button class="bg-white shadow-lg rounded-lg p-3 hover:bg-neutral-50 transition-colors" data-action="toggle-clusters">
+                            <i class="fas fa-layer-group text-primary"></i>
+                        </button>
+                        <button class="bg-white shadow-lg rounded-lg p-3 hover:bg-neutral-50 transition-colors" data-action="center-map">
+                            <i class="fas fa-crosshairs text-neutral-600"></i>
+                        </button>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="absolute bottom-4 left-4 bg-white shadow-lg rounded-lg p-4 space-y-2">
+                        <h4 class="font-semibold text-sm">Severity Levels</h4>
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-critical rounded-full"></div>
+                                <span class="text-sm">Critical</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-accent rounded-full"></div>
+                                <span class="text-sm">High</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-warning rounded-full"></div>
+                                <span class="text-sm">Medium</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-success rounded-full"></div>
+                                <span class="text-sm">Low</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: InteractiveMap -->
+
+                <!-- @COMPONENT: EventsPanel -->
+                <div class="w-full lg:w-96 bg-white border-l border-neutral-200 flex flex-col">
+                    <div class="p-6 border-b border-neutral-200">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xl font-bold text-neutral-700">Recent Events</h2>
+                            <button class="text-primary hover:text-blue-700" data-action="refresh-events">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                        <p class="text-sm text-neutral-500 mt-1">Last updated: <span data-bind="lastUpdated">2 minutes ago</span></p>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto">
+                        <!-- @MAP: events.map(event => ( -->
+                        <div class="p-4 border-b border-neutral-100 hover:bg-neutral-50 cursor-pointer transition-colors" data-event-id="1">
+                            <div class="flex items-start space-x-3">
+                                <div class="severity-critical w-3 h-3 rounded-full mt-1 flex-shrink-0"></div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="font-semibold text-sm text-neutral-700 truncate" data-bind="event.title">Severe Flooding in Kochi</h3>
+                                        <span class="text-xs text-neutral-500" data-bind="event.time">2h ago</span>
+                                    </div>
+                                    <p class="text-sm text-neutral-600 mt-1 line-clamp-2" data-bind="event.description">Heavy rainfall has caused severe flooding in multiple areas of Kochi. Water levels rising rapidly in residential areas.</p>
+                                    <div class="flex items-center space-x-4 mt-2">
+                                        <span class="text-xs bg-critical text-white px-2 py-1 rounded" data-bind="event.type">Flood</span>
+                                        <span class="text-xs text-neutral-500" data-bind="event.location">Kochi, Kerala</span>
+                                        <span class="text-xs text-neutral-500" data-bind="event.affected">~15,000 affected</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-b border-neutral-100 hover:bg-neutral-50 cursor-pointer transition-colors" data-event-id="2">
+                            <div class="flex items-start space-x-3">
+                                <div class="severity-high w-3 h-3 rounded-full mt-1 flex-shrink-0"></div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="font-semibold text-sm text-neutral-700 truncate" data-bind="event.title">Earthquake M4.2 Uttarakhand</h3>
+                                        <span class="text-xs text-neutral-500" data-bind="event.time">4h ago</span>
+                                    </div>
+                                    <p class="text-sm text-neutral-600 mt-1 line-clamp-2" data-bind="event.description">Moderate earthquake recorded in Uttarakhand region. No immediate reports of damage or casualties.</p>
+                                    <div class="flex items-center space-x-4 mt-2">
+                                        <span class="text-xs bg-accent text-white px-2 py-1 rounded" data-bind="event.type">Earthquake</span>
+                                        <span class="text-xs text-neutral-500" data-bind="event.location">Uttarakhand</span>
+                                        <span class="text-xs text-neutral-500" data-bind="event.magnitude">M4.2</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-b border-neutral-100 hover:bg-neutral-50 cursor-pointer transition-colors" data-event-id="3">
+                            <div class="flex items-start space-x-3">
+                                <div class="severity-medium w-3 h-3 rounded-full mt-1 flex-shrink-0"></div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="font-semibold text-sm text-neutral-700 truncate" data-bind="event.title">Forest Fire Himachal Pradesh</h3>
+                                        <span class="text-xs text-neutral-500" data-bind="event.time">6h ago</span>
+                                    </div>
+                                    <p class="text-sm text-neutral-600 mt-1 line-clamp-2" data-bind="event.description">Forest fire reported in remote areas of Himachal Pradesh. Fire department deployed to contain the spread.</p>
+                                    <div class="flex items-center space-x-4 mt-2">
+                                        <span class="text-xs bg-warning text-white px-2 py-1 rounded" data-bind="event.type">Fire</span>
+                                        <span class="text-xs text-neutral-500" data-bind="event.location">Himachal Pradesh</span>
+                                        <span class="text-xs text-neutral-500" data-bind="event.area">~50 hectares</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: EventsPanel -->
+            </div>
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+
+    <!-- @COMPONENT: NGODashboardModal -->
+    <div id="ngo-dashboard" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="absolute inset-4 bg-white rounded-xl overflow-hidden">
+            <div class="h-full flex flex-col">
+                <div class="bg-secondary text-white p-6 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold">NGO Portal</h2>
+                        <p class="text-green-100">Disaster Response Coordination</p>
+                    </div>
+                    <button class="text-white hover:text-green-200" data-action="close-modal">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex-1 flex">
+                    <div class="w-1/4 bg-neutral-50 p-6 border-r border-neutral-200">
+                        <nav class="space-y-2">
+                            <a href="#" class="block px-4 py-2 text-secondary bg-green-50 rounded-lg font-medium">Dashboard</a>
+                            <a href="#" class="block px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg">Active Campaigns</a>
+                            <a href="#" class="block px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg">Resource Requests</a>
+                            <a href="#" class="block px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg">Volunteer Management</a>
+                            <a href="#" class="block px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg">Reports</a>
+                        </nav>
+                    </div>
+
+                    <div class="flex-1 p-6 overflow-y-auto">
+                        <div class="max-w-4xl">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                <div class="bg-white p-6 rounded-xl shadow-sm border border-neutral-200">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg">
+                                            <i class="fas fa-bullhorn text-primary text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold text-neutral-700">Active Campaigns</h3>
+                                            <p class="text-2xl font-bold text-primary" data-bind="ngo.activeCampaigns">12</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-6 rounded-xl shadow-sm border border-neutral-200">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="bg-warning bg-opacity-10 p-3 rounded-lg">
+                                            <i class="fas fa-boxes text-warning text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold text-neutral-700">Resources Needed</h3>
+                                            <p class="text-2xl font-bold text-warning" data-bind="ngo.resourceRequests">8</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-6 rounded-xl shadow-sm border border-neutral-200">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="bg-secondary bg-opacity-10 p-3 rounded-lg">
+                                            <i class="fas fa-users text-secondary text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold text-neutral-700">Active Volunteers</h3>
+                                            <p class="text-2xl font-bold text-secondary" data-bind="ngo.volunteers">247</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="bg-white rounded-xl shadow-sm border border-neutral-200">
+                                    <div class="p-6 border-b border-neutral-200">
+                                        <h3 class="text-lg font-semibold text-neutral-700">Create New Campaign</h3>
+                                    </div>
+                                    <div class="p-6 space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-neutral-700 mb-2">Campaign Title</label>
+                                            <input type="text" class="w-full border border-neutral-200 rounded-lg px-3 py-2" placeholder="e.g., Kerala Flood Relief 2024" data-mock="true">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-neutral-700 mb-2">Disaster Event</label>
+                                            <select class="w-full border border-neutral-200 rounded-lg px-3 py-2" data-mock="true">
+                                                <option>Select related disaster event</option>
+                                                <option>Severe Flooding in Kochi</option>
+                                                <option>Earthquake M4.2 Uttarakhand</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-neutral-700 mb-2">Resources Needed</label>
+                                            <div class="space-y-2">
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" class="rounded border-neutral-300" data-mock="true">
+                                                    <span class="ml-2 text-sm">Food & Water</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" class="rounded border-neutral-300" data-mock="true">
+                                                    <span class="ml-2 text-sm">Medical Supplies</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" class="rounded border-neutral-300" data-mock="true">
+                                                    <span class="ml-2 text-sm">Volunteers</span>
+                                                </label>
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" class="rounded border-neutral-300" data-mock="true">
+                                                    <span class="ml-2 text-sm">Transportation</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <button class="w-full bg-secondary text-white py-2 rounded-lg font-medium hover:bg-green-700 transition-colors" data-event="click:createCampaign">
+                                            Create Campaign
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white rounded-xl shadow-sm border border-neutral-200">
+                                    <div class="p-6 border-b border-neutral-200">
+                                        <h3 class="text-lg font-semibold text-neutral-700">Recent Pledges</h3>
+                                    </div>
+                                    <div class="p-6">
+                                        <div class="space-y-4">
+                                            <!-- @MAP: pledges.map(pledge => ( -->
+                                            <div class="flex items-center justify-between p-3 bg-neutral-50 rounded-lg" data-mock="true">
+                                                <div class="flex items-center space-x-3">
+                                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&h=100" alt="Donor Profile" class="w-10 h-10 rounded-full object-cover" />
+                                                    <div>
+                                                        <p class="font-medium text-sm" data-bind="pledge.donorName">Rajesh Kumar</p>
+                                                        <p class="text-xs text-neutral-500" data-bind="pledge.resource">Medical Supplies</p>
+                                                    </div>
+                                                </div>
+                                                <span class="text-sm font-semibold text-secondary" data-bind="pledge.amount">₹5,000</span>
+                                            </div>
+
+                                            <div class="flex items-center justify-between p-3 bg-neutral-50 rounded-lg" data-mock="true">
+                                                <div class="flex items-center space-x-3">
+                                                    <img src="https://pixabay.com/get/gb77bb03e2c3609b94974b537ca6bb09f8e53c9bff4c3c7f37d79b5cf09c173d864812de38686b9c1b4e82e5292cda482c7d677de7d76d20e9a3f51d19d01113e_1280.jpg" alt="Donor Profile" class="w-10 h-10 rounded-full object-cover" />
+                                                    <div>
+                                                        <p class="font-medium text-sm" data-bind="pledge.donorName">Priya Sharma</p>
+                                                        <p class="text-xs text-neutral-500" data-bind="pledge.resource">Volunteer Time</p>
+                                                    </div>
+                                                </div>
+                                                <span class="text-sm font-semibold text-secondary" data-bind="pledge.hours">20 hrs</span>
+                                            </div>
+                                            <!-- @END_MAP )) -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: NGODashboardModal -->
+
+    <!-- @COMPONENT: DonorPortalModal -->
+    <div id="donor-portal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="absolute inset-4 bg-white rounded-xl overflow-hidden">
+            <div class="h-full flex flex-col">
+                <div class="bg-primary text-white p-6 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold">Support Portal</h2>
+                        <p class="text-blue-100">Help Communities in Need</p>
+                    </div>
+                    <button class="text-white hover:text-blue-200" data-action="close-modal">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex-1 p-6 overflow-y-auto">
+                    <div class="max-w-6xl mx-auto">
+                        <!-- Campaign Cards Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                            <!-- @MAP: campaigns.map(campaign => ( -->
+                            <div class="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden" data-mock="true">
+                                <!-- Storm aftermath showing damaged houses and rescue operations -->
+                                <img src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&h=400" alt="Flood relief operations" class="w-full h-48 object-cover" />
+                                <div class="p-6">
+                                    <div class="flex items-center space-x-2 mb-3">
+                                        <span class="bg-critical text-white text-xs px-2 py-1 rounded" data-bind="campaign.severity">URGENT</span>
+                                        <span class="text-xs text-neutral-500" data-bind="campaign.location">Kerala</span>
+                                    </div>
+                                    <h3 class="font-bold text-lg text-neutral-700 mb-2" data-bind="campaign.title">Kerala Flood Relief 2024</h3>
+                                    <p class="text-sm text-neutral-600 mb-4" data-bind="campaign.description">Immediate relief needed for flood-affected families in Kochi and surrounding areas. Providing emergency shelter, food, and medical aid.</p>
+                                    
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between text-sm">
+                                            <span class="text-neutral-500">Progress</span>
+                                            <span class="font-medium" data-bind="campaign.progress">68%</span>
+                                        </div>
+                                        <div class="w-full bg-neutral-200 rounded-full h-2">
+                                            <div class="bg-secondary h-2 rounded-full" style="width: 68%"></div>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-neutral-500">Raised: <span class="font-medium" data-bind="campaign.raised">₹6,80,000</span></span>
+                                            <span class="text-sm text-neutral-500">Goal: <span class="font-medium" data-bind="campaign.goal">₹10,00,000</span></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex space-x-3 mt-4">
+                                        <button class="flex-1 bg-primary text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors" data-event="click:donateMoney">
+                                            Donate Money
+                                        </button>
+                                        <button class="flex-1 bg-secondary text-white py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors" data-event="click:volunteer">
+                                            Volunteer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden" data-mock="true">
+                                <!-- Emergency medical supplies and first aid equipment -->
+                                <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&h=400" alt="Medical supplies distribution" class="w-full h-48 object-cover" />
+                                <div class="p-6">
+                                    <div class="flex items-center space-x-2 mb-3">
+                                        <span class="bg-accent text-white text-xs px-2 py-1 rounded" data-bind="campaign.severity">HIGH</span>
+                                        <span class="text-xs text-neutral-500" data-bind="campaign.location">Uttarakhand</span>
+                                    </div>
+                                    <h3 class="font-bold text-lg text-neutral-700 mb-2" data-bind="campaign.title">Earthquake Medical Relief</h3>
+                                    <p class="text-sm text-neutral-600 mb-4" data-bind="campaign.description">Medical supplies and first aid kits needed for earthquake-affected areas in Uttarakhand. Supporting injured victims and medical camps.</p>
+                                    
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between text-sm">
+                                            <span class="text-neutral-500">Progress</span>
+                                            <span class="font-medium" data-bind="campaign.progress">42%</span>
+                                        </div>
+                                        <div class="w-full bg-neutral-200 rounded-full h-2">
+                                            <div class="bg-secondary h-2 rounded-full" style="width: 42%"></div>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-neutral-500">Raised: <span class="font-medium" data-bind="campaign.raised">₹2,10,000</span></span>
+                                            <span class="text-sm text-neutral-500">Goal: <span class="font-medium" data-bind="campaign.goal">₹5,00,000</span></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex space-x-3 mt-4">
+                                        <button class="flex-1 bg-primary text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors" data-event="click:donateMoney">
+                                            Donate Money
+                                        </button>
+                                        <button class="flex-1 bg-secondary text-white py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors" data-event="click:volunteer">
+                                            Volunteer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden" data-mock="true">
+                                <!-- Firefighters battling forest fire with helicopters and smoke -->
+                                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&h=400" alt="Forest fire containment efforts" class="w-full h-48 object-cover" />
+                                <div class="p-6">
+                                    <div class="flex items-center space-x-2 mb-3">
+                                        <span class="bg-warning text-white text-xs px-2 py-1 rounded" data-bind="campaign.severity">MEDIUM</span>
+                                        <span class="text-xs text-neutral-500" data-bind="campaign.location">Himachal Pradesh</span>
+                                    </div>
+                                    <h3 class="font-bold text-lg text-neutral-700 mb-2" data-bind="campaign.title">Forest Fire Response</h3>
+                                    <p class="text-sm text-neutral-600 mb-4" data-bind="campaign.description">Supporting firefighting efforts and wildlife rescue operations in Himachal Pradesh. Equipment and protective gear needed.</p>
+                                    
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between text-sm">
+                                            <span class="text-neutral-500">Progress</span>
+                                            <span class="font-medium" data-bind="campaign.progress">75%</span>
+                                        </div>
+                                        <div class="w-full bg-neutral-200 rounded-full h-2">
+                                            <div class="bg-secondary h-2 rounded-full" style="width: 75%"></div>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-neutral-500">Raised: <span class="font-medium" data-bind="campaign.raised">₹3,75,000</span></span>
+                                            <span class="text-sm text-neutral-500">Goal: <span class="font-medium" data-bind="campaign.goal">₹5,00,000</span></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex space-x-3 mt-4">
+                                        <button class="flex-1 bg-primary text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors" data-event="click:donateMoney">
+                                            Donate Money
+                                        </button>
+                                        <button class="flex-1 bg-secondary text-white py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors" data-event="click:volunteer">
+                                            Volunteer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+
+                        <!-- Quick Donation Section -->
+                        <div class="bg-gradient-to-r from-primary to-blue-600 rounded-xl text-white p-8 text-center">
+                            <h3 class="text-2xl font-bold mb-4">Make an Emergency Donation</h3>
+                            <p class="text-blue-100 mb-6">Your immediate support can save lives during disaster situations</p>
+                            
+                            <div class="flex justify-center space-x-4 mb-6">
+                                <button class="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors" data-amount="1000">
+                                    ₹1,000
+                                </button>
+                                <button class="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors" data-amount="2500">
+                                    ₹2,500
+                                </button>
+                                <button class="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors" data-amount="5000">
+                                    ₹5,000
+                                </button>
+                                <button class="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors" data-amount="custom">
+                                    Custom
+                                </button>
+                            </div>
+                            
+                            <button class="bg-secondary text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors" data-event="click:quickDonate">
+                                Donate Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: DonorPortalModal -->
+
+    <!-- @COMPONENT: NotificationToast -->
+    <div id="notification-toast" class="fixed top-20 right-4 bg-white shadow-lg rounded-lg border-l-4 border-primary p-4 transform translate-x-full transition-transform duration-300 z-50" style="width: 350px;">
+        <div class="flex items-start space-x-3">
+            <i class="fas fa-info-circle text-primary text-lg mt-1"></i>
+            <div class="flex-1">
+                <h4 class="font-semibold text-neutral-700" data-bind="notification.title">New Event Detected</h4>
+                <p class="text-sm text-neutral-600 mt-1" data-bind="notification.message">Moderate earthquake detected in Himachal Pradesh. Monitoring for aftershocks.</p>
+                <p class="text-xs text-neutral-500 mt-2" data-bind="notification.time">Just now</p>
+            </div>
+            <button class="text-neutral-400 hover:text-neutral-600" data-action="close-notification">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: NotificationToast -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (function() {
+            // Initialize the map
+            const map = L.map('disaster-map').setView([20.5937, 78.9629], 5); // Center on India
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Mock disaster event markers
+            const events = [
+                {
+                    lat: 9.9312, lng: 76.2673, 
+                    title: 'Severe Flooding in Kochi', 
+                    severity: 'critical',
+                    type: 'flood',
+                    affected: '~15,000'
+                },
+                {
+                    lat: 30.0668, lng: 79.0193,
+                    title: 'Earthquake M4.2 Uttarakhand',
+                    severity: 'high', 
+                    type: 'earthquake',
+                    magnitude: 'M4.2'
+                },
+                {
+                    lat: 31.1048, lng: 77.1734,
+                    title: 'Forest Fire Himachal Pradesh',
+                    severity: 'medium',
+                    type: 'fire',
+                    area: '~50 hectares'
+                }
+            ];
+
+            // Define marker colors based on severity
+            const severityColors = {
+                critical: '#F44336',
+                high: '#FF5722', 
+                medium: '#FF9800',
+                low: '#4CAF50'
+            };
+
+            // Add markers to map
+            events.forEach(event => {
+                const color = severityColors[event.severity];
+                const marker = L.circleMarker([event.lat, event.lng], {
+                    radius: 12,
+                    fillColor: color,
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(map);
+
+                // Add popup
+                marker.bindPopup(`
+                    <div class="text-sm">
+                        <h3 class="font-semibold">${event.title}</h3>
+                        <p class="text-xs text-gray-600 mt-1">Type: ${event.type}</p>
+                        <p class="text-xs text-gray-600">Severity: ${event.severity}</p>
+                        ${event.affected ? `<p class="text-xs text-gray-600">Affected: ${event.affected}</p>` : ''}
+                        ${event.magnitude ? `<p class="text-xs text-gray-600">Magnitude: ${event.magnitude}</p>` : ''}
+                        ${event.area ? `<p class="text-xs text-gray-600">Area: ${event.area}</p>` : ''}
+                    </div>
+                `);
+            });
+
+            // Modal functionality
+            const modals = {
+                'ngo-dashboard': document.getElementById('ngo-dashboard'),
+                'donor-portal': document.getElementById('donor-portal')
+            };
+
+            // Show modals when navigation items are clicked
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('a[href^="#"]');
+                if (target) {
+                    e.preventDefault();
+                    const modalId = target.getAttribute('href').substring(1);
+                    if (modals[modalId]) {
+                        modals[modalId].classList.remove('hidden');
+                    }
+                }
+
+                // Close modals
+                if (e.target.closest('[data-action="close-modal"]')) {
+                    Object.values(modals).forEach(modal => {
+                        modal.classList.add('hidden');
+                    });
+                }
+            });
+
+            // Notification system
+            function showNotification(title, message) {
+                const toast = document.getElementById('notification-toast');
+                toast.querySelector('[data-bind="notification.title"]').textContent = title;
+                toast.querySelector('[data-bind="notification.message"]').textContent = message;
+                toast.querySelector('[data-bind="notification.time"]').textContent = 'Just now';
+                
+                toast.classList.remove('translate-x-full');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full');
+                }, 5000);
+            }
+
+            // Close notification
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('[data-action="close-notification"]')) {
+                    document.getElementById('notification-toast').classList.add('translate-x-full');
+                }
+            });
+
+            // Simulate real-time updates
+            setInterval(() => {
+                const notifications = [
+                    { title: 'New Event Detected', message: 'Landslide warning issued for Darjeeling region.' },
+                    { title: 'Campaign Update', message: 'Kerala Flood Relief campaign reached 70% of target.' },
+                    { title: 'Volunteer Alert', message: '15 new volunteers registered for Uttarakhand relief.' }
+                ];
+                
+                const randomNotification = notifications[Math.floor(Math.random() * notifications.length)];
+                showNotification(randomNotification.title, randomNotification.message);
+            }, 30000); // Show notification every 30 seconds
+
+            // TODO: Implement real API integration for disaster events
+            // TODO: Add WebSocket connection for real-time updates  
+            // TODO: Implement user authentication and session management
+            // TODO: Add form validation and submission handlers
+            // TODO: Connect to payment processing for donations
+            // TODO: Implement push notification service registration
+            // TODO: Add geolocation services for user-reported incidents
+            // TODO: Integrate with SMS and WhatsApp APIs for notifications
+        })();
+    </script>
+</body>
+</html>

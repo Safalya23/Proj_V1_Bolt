@@ -8,6 +8,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, X } from "lucide-react";
 
 export default function Dashboard() {
+  console.log("Dashboard component rendering");
+  
   const [alertVisible, setAlertVisible] = useState(true);
   const [mapFilters, setMapFilters] = useState({
     eventType: "all",
@@ -15,12 +17,12 @@ export default function Dashboard() {
     dateRange: "7d"
   });
 
-  const { data: stats } = useQuery({
+  const { data: stats, error: statsError } = useQuery({
     queryKey: ["/api/stats"],
     refetchInterval: 30000, // Refresh every 30 seconds
   });
 
-  const { data: events, refetch: refetchEvents } = useQuery({
+  const { data: events, error: eventsError, refetch: refetchEvents } = useQuery({
     queryKey: ["/api/events", mapFilters],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -37,6 +39,8 @@ export default function Dashboard() {
     refetchInterval: 60000, // Refresh every minute
   });
 
+  console.log("Dashboard data:", { events: events?.length, stats, eventsError, statsError });
+
   // Auto-refresh events every minute
   useEffect(() => {
     const interval = setInterval(() => {
@@ -44,6 +48,17 @@ export default function Dashboard() {
     }, 60000);
     return () => clearInterval(interval);
   }, [refetchEvents]);
+
+  if (eventsError || statsError) {
+    console.error("Dashboard errors:", { eventsError, statsError });
+    return (
+      <div className="min-h-screen bg-red-100 p-8">
+        <h1 className="text-2xl font-bold text-red-800">Dashboard Error</h1>
+        <p className="text-red-600">Events Error: {eventsError?.message}</p>
+        <p className="text-red-600">Stats Error: {statsError?.message}</p>
+      </div>
+    );
+  }
 
   const criticalEvents = events?.filter((e: any) => e.severity === 'critical') || [];
   const currentAlert = criticalEvents[0];
@@ -80,17 +95,31 @@ export default function Dashboard() {
         
         <main className="flex-1 overflow-hidden">
           <div className="h-full flex flex-col lg:flex-row">
-            <div className="flex-1 relative">
-              <DisasterMap 
-                events={events || []}
-                filters={mapFilters}
-              />
+            <div className="flex-1 relative bg-yellow-200 border-4 border-yellow-600">
+              <div className="absolute top-0 left-0 bg-purple-500 text-white p-2 z-50">
+                DASHBOARD MAIN AREA - Events loaded: {events ? events.length : 'null'}
+              </div>
+              
+              {/* Temporarily replacing the problematic components */}
+              <div className="h-full w-full bg-green-200 p-4">
+                <h2 className="text-xl font-bold mb-4">DISASTER MAP PLACEHOLDER</h2>
+                <p>Events: {events ? events.length : 0}</p>
+                <p>Map filters: {JSON.stringify(mapFilters)}</p>
+                <div className="mt-4 space-y-2">
+                  {events?.slice(0, 3).map((event: any, i: number) => (
+                    <div key={i} className="p-2 bg-white rounded">
+                      {event.eventType} in {event.location} - {event.severity}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
             </div>
             
-            <EventsPanel 
-              events={events || []}
-              onRefresh={refetchEvents}
-            />
+            <div className="w-80 bg-gray-100 p-4">
+              <h3 className="font-bold">EVENTS PANEL PLACEHOLDER</h3>
+              <p>Total events: {events ? events.length : 0}</p>
+            </div>
           </div>
         </main>
       </div>
