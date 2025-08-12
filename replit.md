@@ -4,6 +4,16 @@
 
 A comprehensive disaster intelligence and NGO coordination platform designed for India that aggregates real-time disaster events, facilitates NGO campaign management, and enables community-driven disaster response. The platform provides an interactive map interface for visualizing disaster events, tools for NGOs to manage relief campaigns, and portals for donors and volunteers to contribute resources. Built with a modern full-stack architecture using React, Express, PostgreSQL, and real-time data processing capabilities.
 
+## Recent Changes (January 2025)
+
+### January 12, 2025
+- **Fixed Critical UI Errors**: Resolved SelectItem component error by removing empty string values in favor of "all" option
+- **Database Query Fixes**: Fixed severity filtering using proper `inArray` function instead of SQL ANY operator
+- **Navigation Improvements**: Fixed nested anchor tag warnings in header navigation by using span elements
+- **Sample Data Population**: Added 5 realistic disaster events across Indian states for testing and demonstration
+- **Map Component Enhancement**: Added loading states and visual debugging to the interactive map component
+- **Full Application Functionality**: Platform now fully operational with working authentication, event filtering, and real-time data display
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
